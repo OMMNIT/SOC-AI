@@ -1,0 +1,52 @@
+# risk_engine.py
+
+import re
+
+from event_risk import EVENT_RISK
+
+
+def calculate_event_risk(logs):
+
+    findings = []
+
+    max_severity = "LOW"
+
+    severity_order = {
+        "LOW": 1,
+        "MEDIUM": 2,
+        "HIGH": 3,
+        "CRITICAL": 4
+    }
+
+    event_ids = re.findall(
+        r"EventID=(\d+)",
+        logs
+    )
+
+    for eid in event_ids:
+
+        eid = int(eid)
+
+        if eid in EVENT_RISK:
+
+            event = EVENT_RISK[eid]
+
+            findings.append(
+                {
+                    "event_id": eid,
+                    "severity": event["severity"],
+                    "description": event["description"]
+                }
+            )
+
+            if (
+                severity_order[event["severity"]]
+                >
+                severity_order[max_severity]
+            ):
+                max_severity = event["severity"]
+
+    return {
+        "overall_severity": max_severity,
+        "findings": findings
+    }
